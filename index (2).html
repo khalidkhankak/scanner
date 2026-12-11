@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سگنل سکینر</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3fa;--card:#fff;--ink:#14213d;--mute:#5f6b8a;--line:#dde2f0;--buy:#0e8f75;--sell:#d64550;--hold:#8a93ad;--gold:#d9980f;--chart:#f7f8fd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1230;--card:#131c42;--ink:#e8ecfa;--mute:#97a2c6;--line:#243060;--buy:#37d3a8;--sell:#ff7a84;--hold:#97a2c6;--gold:#f2b632;--chart:#0f173a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic",Tahoma,sans-serif;line-height:1.7;padding:14px 12px 28px;max-width:640px;margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.7rem;margin:0;letter-spacing:0}
+.live{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mute)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--buy);animation:p 1.8s ease-in-out infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+.sub{color:var(--mute);font-size:.8rem;margin:0 0 12px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{font:inherit;font-size:.9rem;border:0;background:none;color:var(--mute);padding:5px 0;border-radius:9px}
+.seg button.on{background:var(--gold);color:#1b1500;font-weight:700}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center;padding:4px 0}
+.sum b{display:block;font-size:1.5rem;line-height:1.3}
+.sum span{font-size:.8rem;color:var(--mute)}
+.sum .b b{color:var(--buy)}.sum .s b{color:var(--sell)}
+.coin{--c:var(--hold);background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.coin.buy{--c:var(--buy)}.coin.sell{--c:var(--sell)}
+.head{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr 92px auto;align-items:center;gap:10px;width:100%;padding:10px 14px;cursor:pointer}
+.head:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.nm{font-weight:700;font-size:1.1rem;direction:ltr;text-align:right}
+.pr{direction:ltr;text-align:right;color:var(--mute);font-size:.85rem;font-variant-numeric:tabular-nums}
+.tag{font-weight:700;color:var(--c);text-align:center;min-width:52px;border:1.5px solid var(--c);border-radius:20px;padding:0 10px;font-size:.95rem}
+.coin.hold .tag{border-color:transparent}
+.spark{width:92px;height:30px}
+.spark polyline{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linejoin:round}
+.body{display:none;padding:2px 14px 14px;border-top:1px solid var(--line)}
+.coin.open .body{display:block}
+.rsi{margin:10px 0 4px;font-size:.8rem;color:var(--mute);display:flex;align-items:center;gap:8px}
+.track{position:relative;flex:1;height:8px;border-radius:4px;direction:ltr;background:linear-gradient(90deg,var(--buy) 0 30%,var(--line) 30% 70%,var(--sell) 70% 100%);opacity:.9}
+.track i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink)}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;font-size:.88rem}
+.lv div{direction:ltr;text-align:center;border:1px solid var(--line);border-radius:8px;padding:1px 0}
+.lv small{display:block;color:var(--mute);direction:rtl;font-size:.75rem}
+.lv .t{color:var(--buy)}.lv .x{color:var(--sell)}
+svg.ch{width:100%;height:auto;display:block;background:var(--chart);border-radius:10px;direction:ltr}
+.ch .u{--k:var(--buy)}.ch .d{--k:var(--sell)}
+.ch .w{stroke:var(--k)}.ch .b{fill:var(--k)}
+.ch .e1{fill:none;stroke:var(--gold);stroke-width:1.4}
+.ch .e2{fill:none;stroke:var(--mute);stroke-width:1.4}
+.ch .lvl{stroke-width:1;stroke-dasharray:4 3}
+.ch text{font-size:9px;font-family:Tahoma,sans-serif}
+.leg{font-size:.75rem;color:var(--mute);margin:4px 0;display:flex;gap:14px}
+.leg b{color:var(--gold)}
+.why{font-size:.82rem;color:var(--mute)}
+.hd{display:flex;gap:12px;align-items:center}
+.rf{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:2px 14px}
+.rf:disabled{opacity:.6}
+.rf.spin::before{content:"";display:inline-block;width:10px;height:10px;margin-inline-end:6px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rf.spin::before{animation:none}}
+.seg.m3{grid-template-columns:repeat(3,1fr)}
+h2{font-size:1.05rem;margin:20px 0 6px}
+.log{font-size:.8rem;color:var(--mute);border-top:1px solid var(--line);padding:4px 0;direction:ltr;text-align:left}
+.note{font-size:.76rem;color:var(--mute);margin-top:18px;border-top:1px solid var(--line);padding-top:8px}
+.err{color:var(--sell);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><h1>سگنل سکینر</h1><div class="hd"><div class="live"><i></i>لائیو</div><button class="rf" id="rf">تازہ کریں</button></div></header>
+<p class="sub" id="stamp">لوڈ ہو رہا ہے…</p>
+<div class="seg m3" id="mk"></div>
+<div class="seg" id="tf"></div>
+<div class="sum" id="sum"></div>
+<div id="list"></div>
+<h2>پرانے سگنل</h2>
+<div id="log"></div>
+<p class="note">کسی بھی کارڈ پر دبائیں تو چارٹ کھل جائے گا۔ سٹاکس اور فاریکس کا ڈیٹا مفت ذریعے سے آتا ہے اور کچھ منٹ لیٹ ہو سکتا ہے۔ یہ صرف تجزیاتی اشارے ہیں، مالی مشورہ نہیں۔ سگنل غلط بھی ہو سکتے ہیں اور ٹریڈنگ میں نقصان کا خطرہ ہے۔ صرف اتنی رقم لگائیں جس کا نقصان برداشت کر سکیں۔</p>
+
+<script>
+const MK={
+ crypto:{label:"کرپٹو",ids:["BTC","ETH","BNB","SOL","XRP","DOGE","ADA","LINK"]},
+ stock:{label:"سٹاکس",ids:["AAPL","MSFT","NVDA","TSLA","AMZN","GOOGL","META","AMD"]},
+ forex:{label:"فاریکس",ids:["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF"]}};
+let mk="crypto";
+const dname=s=>mk==="crypto"?s+"/USDT":mk==="forex"?s.slice(0,3)+"/"+s.slice(3):s;
+const TFS=[["15m","15 منٹ"],["1h","1 گھنٹہ"],["4h","4 گھنٹے"],["1d","روزانہ"]];
+const API="https://data-api.binance.vision/api/v3/klines";
+const LABEL={buy:"خریدو",sell:"بیچو",hold:"رکو"};
+let tf="1h";const openSet=new Set();
+
+function ema(a,n){const k=2/(n+1);let e=a[0];const r=[e];for(let i=1;i<a.length;i++){e=a[i]*k+e*(1-k);r.push(e)}return r}
+function rsi(c,n=14){let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];d>=0?g+=d:l-=d}g/=n;l/=n;
+  for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}
+  return l===0?100:100-100/(1+g/l)}
+function atr(h,l,c,n=14){let t=[];for(let i=1;i<c.length;i++)t.push(Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));
+  let a=t.slice(0,n).reduce((x,y)=>x+y)/n;for(let i=n;i<t.length;i++)a=(a*(n-1)+t[i])/n;return a}
+const fmt=x=>mk==='stock'?x.toFixed(2):x>=100?x.toFixed(2):x>=1?x.toFixed(4):x.toFixed(6);
+const pts=(arr,x,y)=>arr.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
+
+function analyse(k){
+  const o=k.slice(0,-1);
+  const candles=o.map(x=>({o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));
+  const c=candles.map(x=>x.c),h=candles.map(x=>x.h),l=candles.map(x=>x.l),v=o.map(x=>+x[5]);
+  const n=c.length,close=c[n-1];
+  const e20s=ema(c,20),e50s=ema(c,50),e20=e20s[n-1],e50=e50s[n-1],r=rsi(c),a=atr(h,l,c);
+  const hi=Math.max(...h.slice(-21,-1)),lo=Math.min(...l.slice(-21,-1));
+  const vr=v[n-1]/(v.slice(-21,-1).reduce((x,y)=>x+y)/20);
+  let s=0;const why=[];
+  if(e20>e50){s++;why.push("رجحان اوپر (EMA20 > EMA50)")}else{s--;why.push("رجحان نیچے (EMA20 < EMA50)")}
+  if(r<35){s++;why.push("RSI "+r.toFixed(0)+" — بہت گرا ہوا")}
+  else if(r>65){s--;why.push("RSI "+r.toFixed(0)+" — بہت چڑھا ہوا")}
+  else why.push("RSI "+r.toFixed(0));
+  if(close>hi){s++;why.push("پچھلی 20 کینڈل کی بلندی ٹوٹی")}
+  if(close<lo){s--;why.push("پچھلی 20 کینڈل کی پستی ٹوٹی")}
+  if(vr>1.5)why.push("والیوم معمول سے "+vr.toFixed(1)+" گنا");
+  const side=s>=2?"buy":s<=-2?"sell":"hold",dir=side==="buy"?1:-1;
+  return {close,side,why,rsi:r,candles,e20s,e50s,
+    stop:side==="hold"?null:close-dir*1.5*a,
+    target:side==="hold"?null:close+dir*3*a,candle:o[n-1][0]};
+}
+
+function spark(res){
+  const c=res.candles.slice(-40).map(x=>x.c),mn=Math.min(...c),mx=Math.max(...c)||1;
+  const x=i=>i*(92/(c.length-1)),y=v=>3+(mx-v)/((mx-mn)||1)*24;
+  return '<svg class="spark" viewBox="0 0 92 30" aria-hidden="true"><polyline points="'+pts(c,x,y)+'"/></svg>';
+}
+
+function chart(res){
+  const N=60,W=340,H=180,P=10,cs=res.candles.slice(-N),a20=res.e20s.slice(-N),a50=res.e50s.slice(-N);
+  const vals=cs.flatMap(q=>[q.h,q.l]);if(res.stop)vals.push(res.stop,res.target);
+  const mn=Math.min(...vals),mx=Math.max(...vals),bw=W/N;
+  const y=v=>P+(mx-v)/((mx-mn)||1)*(H-2*P),x=i=>i*bw+bw/2;
+  let g='';
+  cs.forEach((q,i)=>{const up=q.c>=q.o,t=y(Math.max(q.o,q.c)),b=y(Math.min(q.o,q.c));
+    g+='<g class="'+(up?'u':'d')+'"><line class="w" x1="'+x(i).toFixed(1)+'" x2="'+x(i).toFixed(1)+'" y1="'+y(q.h).toFixed(1)+'" y2="'+y(q.l).toFixed(1)+'"/><rect class="b" x="'+(x(i)-bw*.33).toFixed(1)+'" width="'+(bw*.66).toFixed(1)+'" y="'+t.toFixed(1)+'" height="'+Math.max(b-t,1).toFixed(1)+'"/></g>'});
+  g+='<polyline class="e2" points="'+pts(a50,x,y)+'"/><polyline class="e1" points="'+pts(a20,x,y)+'"/>';
+  const L=(v,col,t)=>'<line class="lvl" x1="0" x2="'+W+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="'+col+'"/><text x="3" y="'+(y(v)-3).toFixed(1)+'" fill="'+col+'">'+t+'</text>';
+  g+=L(res.close,"var(--ink)","IN");
+  if(res.stop)g+=L(res.stop,"var(--sell)","SL")+L(res.target,"var(--buy)","TP");
+  return '<svg class="ch" viewBox="0 0 '+W+' '+H+'">'+g+'</svg><div class="leg"><span><b>━</b> EMA20</span><span>━ EMA50</span></div>';
+}
+
+function card(s,res){
+  const d=document.createElement("article");
+  d.className="coin "+res.side+(openSet.has(s)?" open":"");
+  const lv=res.stop?'<div class="lv"><div><small>انٹری</small>'+fmt(res.close)+'</div><div class="x"><small>سٹاپ لاس</small>'+fmt(res.stop)+'</div><div class="t"><small>ٹارگٹ</small>'+fmt(res.target)+'</div></div>':'';
+  d.innerHTML='<button class="head" aria-expanded="'+openSet.has(s)+'"><div><div class="nm">'+dname(s)+'</div><div class="pr">'+fmt(res.close)+'</div></div>'+spark(res)+'<span class="tag">'+LABEL[res.side]+'</span></button>'
+   +'<div class="body"><div class="rsi">RSI<div class="track"><i style="left:calc('+res.rsi.toFixed(0)+'% - 2px)"></i></div>'+res.rsi.toFixed(0)+'</div>'+lv+chart(res)+'<div class="why"></div></div>';
+  d.querySelector(".why").textContent=res.why.join(" · ")+(mk==="crypto"?"":" · آخری کینڈل: "+new Date(res.candle).toLocaleString());
+  d.querySelector(".head").onclick=function(){const o=d.classList.toggle("open");o?openSet.add(s):openSet.delete(s);this.setAttribute("aria-expanded",o)};
+  return d;
+}
+
+function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function logSignal(sym,res){
+  if(res.side==="hold")return;
+  try{
+    const key="sig:"+sym+":"+tf+":"+res.candle;
+    if(localStorage.getItem(key))return;
+    localStorage.setItem(key,"1");
+    const arr=JSON.parse(localStorage.getItem("siglog")||"[]");
+    arr.unshift({t:Date.now(),sym,tf,side:res.side,e:res.close,s:res.stop,g:res.target});
+    localStorage.setItem("siglog",JSON.stringify(arr.slice(0,50)));
+  }catch(e){}
+}
+function drawLog(){
+  const box=document.getElementById("log");box.replaceChildren();
+  let arr=[];try{arr=JSON.parse(localStorage.getItem("siglog")||"[]")}catch(e){}
+  if(!arr.length){box.append(el("div","sub","ابھی کوئی سگنل محفوظ نہیں۔ صفحہ کھلا رکھیں، نیا سگنل آتے ہی یہاں درج ہو گا۔"));return}
+  arr.forEach(x=>box.append(el("div","log",new Date(x.t).toLocaleString()+"  "+x.sym+" "+x.tf+"  "+x.side.toUpperCase()+"  in "+fmt(x.e)+"  sl "+fmt(x.s)+"  tp "+fmt(x.g))));
+}
+
+async function getJSON(u,t=9000){const c=new AbortController(),id=setTimeout(()=>c.abort(),t);
+  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(id)}}
+async function yahoo(s){
+  const sym=mk==="forex"?s+"=X":s;
+  const iv={"15m":["15m","5d"],"1h":["60m","1mo"],"4h":["60m","6mo"],"1d":["1d","1y"]}[tf];
+  const u="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?interval="+iv[0]+"&range="+iv[1];
+  let d=null;
+  for(const p of ["https://api.allorigins.win/raw?url=","https://corsproxy.io/?"]){
+    try{d=await getJSON(p+encodeURIComponent(u));if(d&&d.chart&&d.chart.result)break;d=null}catch(e){d=null}
+  }
+  if(!d)throw 0;
+  const r=d.chart.result[0],q=r.indicators.quote[0],k=[];
+  r.timestamp.forEach((t,i)=>{const o=q.open[i],h=q.high[i],l=q.low[i],c=q.close[i],v=q.volume[i]||0;
+    if([o,h,l,c].every(Number.isFinite))k.push([t*1000,o,h,l,c,v])});
+  if(tf==="4h"){const g=[];for(let e=k.length;e>0;e-=4){const a=k.slice(Math.max(0,e-4),e);
+      g.unshift([a[0][0],a[0][1],Math.max(...a.map(x=>x[2])),Math.min(...a.map(x=>x[3])),a[a.length-1][4],a.reduce((m,x)=>m+x[5],0)])}
+    return g.slice(-200)}
+  return k.slice(-200);
+}
+async function getKlines(s){
+  if(mk==="crypto")return getJSON(API+"?symbol="+s+"USDT&interval="+tf+"&limit=200");
+  const k=await yahoo(s);if(k.length<60)throw 0;return k;
+}
+let token=0;
+async function scan(){
+  const my=++token,btn=document.getElementById("rf");
+  btn.disabled=true;btn.classList.add("spin");
+  const list=document.getElementById("list"),ids=MK[mk].ids;
+  const out=await Promise.all(ids.map(async s=>{try{return [s,analyse(await getKlines(s))]}catch(e){return [s,null]}}));
+  if(my!==token)return;
+  btn.disabled=false;btn.classList.remove("spin");
+  list.replaceChildren();
+  const cnt={buy:0,sell:0,hold:0};let failed=0;
+  out.forEach(([s,res])=>{
+    if(!res){failed++;return}
+    cnt[res.side]++;logSignal(dname(s),res);list.append(card(s,res));
+  });
+  const sum=document.getElementById("sum");sum.replaceChildren();
+  [["b",cnt.buy,"خریدو"],["s",cnt.sell,"بیچو"],["",cnt.hold,"رکو"]].forEach(([c,n,t])=>{
+    const d=el("div",c);d.append(el("b","",n),el("span","",t));sum.append(d)});
+  if(failed===ids.length)list.append(el("p","err",mk==="crypto"?"ڈیٹا نہیں آ سکا۔ انٹرنیٹ چیک کریں۔ اگر آپ کے ملک میں Binance بند ہے تو مجھے بتائیں، ہم دوسرا ذریعہ لگا دیں گے۔":"ڈیٹا نہیں آ سکا۔ انٹرنیٹ چیک کریں اور «تازہ کریں» دبائیں۔ مفت ذریعہ کبھی کبھی بند ہو جاتا ہے، بار بار نہ آئے تو مجھے بتائیں۔"));
+  else if(failed>0)list.append(el("p","err",ids.length+" میں سے "+failed+" کا ڈیٹا نہیں آ سکا۔ «تازہ کریں» دبا کر دوبارہ کوشش کریں۔"));
+  document.getElementById("stamp").textContent="آخری اپڈیٹ: "+new Date().toLocaleTimeString()+" — ہر منٹ خود بخود تازہ ہوتا ہے";
+  drawLog();
+}
+
+const bar=document.getElementById("tf");
+TFS.forEach(([k,n])=>{
+  const b=el("button",k===tf?"on":"",n);
+  b.onclick=()=>{tf=k;[...bar.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");scan()};
+  bar.append(b);
+});
+const mkBar=document.getElementById("mk");
+Object.keys(MK).forEach(k=>{const b=el("button",k===mk?"on":"",MK[k].label);
+  b.onclick=()=>{mk=k;openSet.clear();[...mkBar.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");scan()};
+  mkBar.append(b)});
+document.getElementById("rf").onclick=scan;
+scan();setInterval(scan,60000);
+</script>
+</body>
+</html>
